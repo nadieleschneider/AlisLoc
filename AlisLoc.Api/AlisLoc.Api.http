@@ -1,0 +1,67 @@
+@AlisLoc.Api_HostAddress = http://localhost:5021
+
+### 1. Criar Locador
+POST {{AlisLoc.Api_HostAddress}}/api/Cadastros/locadores
+Content-Type: application/json
+
+{
+  "nome": "Nadiele Schneider"
+}
+
+### 2. Listar Locadores
+GET {{AlisLoc.Api_HostAddress}}/api/Cadastros/locadores
+Accept: application/json
+
+### 3. Criar Imóvel (ajusta locadorId conforme o ID criado)
+POST {{AlisLoc.Api_HostAddress}}/api/Cadastros/imoveis
+Content-Type: application/json
+
+{
+  "apelido": "Apto 01 - Flor da Serra",
+  "enderecoCompleto": "Rua Principal, 100",
+  "cidade": "Joaçaba",
+  "uf": "SC",
+  "tipo": "APARTAMENTO",
+  "corPinturaPadrao": "Branco Gelo",
+  "acabamentoTinta": "Semi-brilho (Suvinil)",
+  "locadorId": 1
+}
+
+### 4. Criar Locatário
+POST {{AlisLoc.Api_HostAddress}}/api/Cadastros/locatarios
+Content-Type: application/json
+
+{
+  "nome": "Locatário Teste",
+  "cpf": "000.000.000-00",
+  "whatsApp": "49999999999",
+  "email": "teste@exemplo.com"
+}
+
+### 5. Criar Contrato e gerar parcelas automaticamente
+POST {{AlisLoc.Api_HostAddress}}/api/Contratos
+Content-Type: application/json
+
+{
+  "imovelId": 1,
+  "locatarioId": 1,
+  "dataInicio": "2026-12-01",
+  "prazoMeses": 12,
+  "diaVencimento": 10,
+  "valorAluguel": 1800.00,
+  "percentualMultaAtraso": 2.0,
+  "percentualJurosMensal": 1.0
+}
+
+### 6. Consultar Contrato com as parcelas geradas
+GET {{AlisLoc.Api_HostAddress}}/api/Contratos/1
+Accept: application/json
+
+### 7. Registrar pagamento de parcela (com multa/juros se em atraso)
+POST {{AlisLoc.Api_HostAddress}}/api/Contratos/parcelas/1/pagar?dataPagamento=2026-12-15
+
+### 8. Aplicar reajuste anual nas parcelas pendentes
+POST {{AlisLoc.Api_HostAddress}}/api/Contratos/1/reajustar?percentualIndice=5.5
+
+### 9. Baixar contrato em .docx
+GET {{AlisLoc.Api_HostAddress}}/api/Contratos/1/docx

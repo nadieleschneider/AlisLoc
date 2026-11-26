@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlisLoc — Gestão de Locações e Contratos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Segoe UI, Arial, sans-serif; background: #141619; color: #f1f3f5; margin: 0; padding: 24px; }
+    .container { max-width: 1180px; margin: 0 auto; background: #1e2229; padding: 24px; border-radius: 10px; border: 1px solid #2f3540; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 22px; }
+    h2 { font-size: 16px; color: #74c0fc; margin: 20px 0 10px; border-bottom: 1px solid #2c323d; padding-bottom: 6px; }
+    .sub { color: #adb5bd; font-size: 13px; margin-top: 4px; }
+    .usuario-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #ced4da; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { border: none; border-radius: 6px; padding: 9px 13px; font-weight: 600; cursor: pointer; font-size: 13px; color: #fff; }
+    .btn-tab { background: #2c323d; }
+    .btn-tab.active { background: #0d6efd; }
+    .btn-pix { background: #198754; font-size: 12px; padding: 7px 10px; }
+    .btn-pix:hover { background: #157347; }
+    .btn-din { background: #0d6efd; font-size: 12px; padding: 7px 10px; }
+    .btn-din:hover { background: #0b5ed7; }
+    .btn-warn { background: #b08900; color: #fff; font-size: 12px; padding: 7px 10px; }
+    .btn-warn:hover { background: #8f6e00; }
+    .btn-del { background: #842029; color: #fff; font-size: 12px; padding: 7px 10px; }
+    .btn-del:hover { background: #6a1a21; }
+    .btn-sec { background: #343a46; font-size: 12px; padding: 7px 10px; }
+    .btn-sec:hover { background: #495057; }
+    .btn-primary { background: #0d6efd; padding: 11px 16px; }
+    .btn-primary:hover { background: #0b5ed7; }
+
+    .alerta-banner { background: #2b240c; border: 1px solid #ffd43b; color: #ffe066; border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.45; }
+    .edit-box { background: #15181e; border: 1px solid #0d6efd; border-radius: 8px; padding: 16px; margin-top: 14px; }
+    .card-lista { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .item { display: grid; grid-template-columns: 1.65fr 0.9fr 1.1fr auto; gap: 12px; align-items: center; background: #15181e; border: 1px solid #2c323d; border-radius: 8px; padding: 14px; }
+    .nome { font-weight: 700; font-size: 15px; }
+    .detalhe { font-size: 12px; color: #ced4da; margin-top: 3px; line-height: 1.45; }
+    .badge-pago { display: inline-block; background: #198754; color: #fff; font-weight: 700; font-size: 12px; padding: 5px 10px; border-radius: 999px; }
+    .badge-aberto { display: inline-block; background: #dc3545; color: #fff; font-weight: 700; font-size: 12px; padding: 5px 10px; border-radius: 999px; }
+    .badge-user { display: inline-block; background: #364fc7; color: #fff; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+
+    .imposto-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; margin-right: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+    .imposto-quitado { background: #143626; color: #63e6be; border-color: #2b8a3e; }
+    .imposto-parcial { background: #14284b; color: #74c0fc; border-color: #1971c2; }
+    .imposto-aberto { background: #332707; color: #ffd43b; border-color: #b08900; }
+    .imposto-vazio { background: #222731; color: #adb5bd; border-color: #383f4d; font-weight: 600; }
+    .agua-pill { background: #112d3c; color: #66d9e8; border-color: #15aabf; }
+
+    .multa-box { font-size: 13px; line-height: 1.4; }
+    .multa-valor { color: #ff8787; font-weight: 700; }
+    .acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    select.sel-mes, select.sel-filtro, select.sel-user, select.sel-form { padding: 6px 9px; border-radius: 6px; border: 1px solid #383f4d; background: #1e2229; color: #f8f9fa; font-size: 12px; }
+    select.sel-form { width: 100%; padding: 9px 10px; font-size: 14px; background: #14171d; }
+    select.sel-mes { margin-top: 6px; }
+    .check-row { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
+    .check-row input[type="checkbox"] { width: auto; transform: scale(1.15); cursor: pointer; }
+    .check-row label { margin: 0; cursor: pointer; font-size: 13px; color: #f1f3f5; }
+
+    .resumo-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 16px; }
+    .kpi { background: #15181e; border: 1px solid #2c323d; border-radius: 8px; padding: 14px; }
+    .kpi-label { font-size: 12px; color: #adb5bd; }
+    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 6px; color: #63e6be; }
+    .kpi-val.neutro { color: #74c0fc; }
+    .kpi-val.alerta { color: #ffd43b; }
+    .kpi-val.despesa { color: #ff8787; }
+    table.balanco { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; background: #15181e; border-radius: 8px; overflow: hidden; }
+    table.balanco th, table.balanco td { padding: 10px 12px; border-bottom: 1px solid #2c323d; text-align: left; }
+    table.balanco th { background: #222731; color: #74c0fc; font-weight: 700; }
+    table.balanco tr:last-child td { border-bottom: none; font-weight: 700; background: #1b2029; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; color: #ced4da; margin-bottom: 4px; }
+    input { width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid #383f4d; background: #14171d; color: #f8f9fa; font-size: 14px; }
+    .form-actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .status { margin-top: 16px; padding: 12px; border-radius: 6px; background: #12151a; border: 1px solid #2c323d; font-size: 13px; white-space: pre-wrap; }
+    .hidden { display: none; }
+    @media (max-width: 1100px) {
+      .resumo-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .item { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .resumo-grid { grid-template-columns: 1fr; }
+      .acoes { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top">
+      <div>
+        <h1>AlisLoc — Gestão de Locações e Contratos</h1>
+        <div class="sub">Proprietária: Jandira Lini Schneider | Gestão/Assinatura: Nadiele Schneider | Monitoramento: Jane Schneider (Caçador/SC)</div>
+        <div class="usuario-bar">
+          <span>Operando como:</span>
+          <select id="usuarioAtivo" class="sel-user" onchange="salvarUsuarioAtivo()">
+            <option value="Nadiele">Nadiele</option>
+            <option value="Jane">Jane</option>
+          </select>
+        </div>
+      </div>
+      <div class="tabs">
+        <button id="tabListaBtn" class="btn-tab active" onclick="mostrarAba('lista')">Lista de Contratos</button>
+        <button id="tabImpostosBtn" class="btn-tab" onclick="mostrarAba('impostos')">Impostos (IPTU)</button>
+        <button id="tabAguaBtn" class="btn-tab" onclick="mostrarAba('agua')">Água</button>
+        <button id="tabBalancoBtn" class="btn-tab" onclick="mostrarAba('balanco')">Balanço Geral</button>
+        <button id="tabDespesasBtn" class="btn-tab" onclick="mostrarAba('despesas')">Despesas</button>
+        <button id="tabHistoricoBtn" class="btn-tab" onclick="mostrarAba('historico')">Histórico</button>
+        <button id="tabNovoBtn" class="btn-tab" onclick="mostrarAba('novo')">+ Novo Contrato (.DOCX)</button>
+        <button class="btn-sec" onclick="carregarContratos()">Atualizar Lista</button>
+      </div>
+    </div>
+
+    <div id="abaLista">
+      <div id="alertaRenovacaoBanner" class="card-lista"></div>
+
+      <div id="boxEditarContrato" class="edit-box hidden">
+        <h2 style="margin-top:0;">Editar Contrato</h2>
+        <input type="hidden" id="editContratoId" />
+        <div class="grid">
+          <div>
+            <label>Nome do Locatário</label>
+            <input id="editLocatarioNome" />
+          </div>
+          <div>
+            <label>Apelido do Imóvel</label>
+            <input id="editImovelApelido" />
+          </div>
+          <div>
+            <label>Data de Início</label>
+            <input id="editDataInicio" type="date" />
+          </div>
+          <div>
+            <label>Prazo (meses)</label>
+            <input id="editPrazoMeses" type="number" min="1" />
+          </div>
+          <div>
+            <label>Valor Mensal (R$)</label>
+            <input id="editValorAluguel" type="number" step="0.01" />
+          </div>
+          <div>
+            <label>Dia de Vencimento</label>
+            <input id="editDiaVencimento" type="number" min="1" max="31" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" onclick="salvarEdicaoContrato()">Salvar Alterações</button>
+          <button class="btn-sec" onclick="fecharEdicaoContrato()">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="lista" class="card-lista">Carregando contratos...</div>
+    </div>
+
+    <div id="abaImpostos" class="hidden">
+      <h2>Lançar Imposto Anual (IPTU / Taxas) — Parcelamento em até 3x</h2>
+      <div class="grid">
+        <div>
+          <label>Contrato / Locatário</label>
+          <select id="impostoContratoId" class="sel-form"></select>
+        </div>
+        <div>
+          <label>Ano de Referência</label>
+          <input id="impostoAno" type="number" min="2020" max="2099" />
+        </div>
+        <div>
+          <label>Valor Total do Imposto no Ano (R$)</label>
+          <input id="impostoValorTotal" type="number" step="0.01" placeholder="Ex.: 450.00" oninput="atualizarSimulacaoImposto()" />
+        </div>
+        <div>
+          <label>Parcelamento</label>
+          <select id="impostoParcelas" class="sel-form" onchange="atualizarSimulacaoImposto()">
+            <option value="1">1x (Cota Única)</option>
+            <option value="2">2x (2 parcelas mensais)</option>
+            <option value="3">3x (3 parcelas mensais)</option>
+          </select>
+        </div>
+        <div>
+          <label>Vencimento da 1ª Parcela</label>
+          <input id="impostoPrimeiroVenc" type="date" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <div id="impostoPreview" class="sub" style="padding-bottom:10px; color:#74c0fc;">Informe o valor para visualizar o parcelamento.</div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="lancarImpostoAnual()">Lançar Imposto</button>
+      </div>
+
+      <div class="top" style="margin-top: 20px;">
+        <h2 style="margin:0; border:none; padding:0;">Controle de Parcelas de Imposto</h2>
+        <select id="filtroAnoImposto" class="sel-filtro" onchange="renderizarImpostos()">
+          <option value="TODOS">Todos os Anos</option>
+        </select>
+      </div>
+      <div id="impostosLista" class="card-lista">Carregando impostos...</div>
+    </div>
+
+    <div id="abaAgua" class="hidden">
+      <h2>Cobrança de Água à Parte (Moradoras)</h2>
+      <div class="grid">
+        <div>
+          <label>Contrato / Moradora</label>
+          <select id="aguaContratoId" class="sel-form"></select>
+        </div>
+        <div>
+          <label>Mês de Referência</label>
+          <input id="aguaMesReferencia" placeholder="Ex.: 11/2026" />
+        </div>
+        <div>
+          <label>Valor da Água (R$)</label>
+          <input id="aguaValor" type="number" step="0.01" placeholder="Ex.: 65.00" />
+        </div>
+        <div>
+          <label>Vencimento</label>
+          <input id="aguaVencimento" type="date" />
+        </div>
+        <div>
+          <label>Forma de Pagamento (quando pago)</label>
+          <select id="aguaFormaPagamento" class="sel-form">
+            <option value="PIX">PIX</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+        </div>
+        <div class="check-row">
+          <input id="aguaPago" type="checkbox" />
+          <label for="aguaPago">Água já está paga?</label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="lancarAgua()">Salvar Cobrança de Água</button>
+      </div>
+
+      <div class="top" style="margin-top: 20px;">
+        <h2 style="margin:0; border:none; padding:0;">Lançamentos de Água</h2>
+        <select id="filtroMesAgua" class="sel-filtro" onchange="renderizarAguas()">
+          <option value="TODOS">Todos os Meses</option>
+        </select>
+      </div>
+      <div id="aguasLista" class="card-lista">Carregando lançamentos de água...</div>
+    </div>
+
+    <div id="abaBalanco" class="hidden">
+      <div class="top" style="margin-top: 14px;">
+        <div>
+          <h2 style="margin:0; border:none; padding:0;">Balanço Contábil Acumulado (Histórico Contínuo)</h2>
+          <div class="sub">Registro permanente no banco alisloc.db ao longo dos anos — visualize todo o histórico ou filtre por ano.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filtroAnoBalanco" class="sel-filtro" onchange="renderizarBalancoGeral()">
+            <option value="TODOS" selected>Todo o Histórico (Todos os Anos)</option>
+          </select>
+          <button class="btn-pix" id="btnSimularPeriodo" onclick="alternarSimulacaoPeriodo()">Simular Tudo Pago em Dia: DESLIGADO</button>
+          <button class="btn-sec" onclick="window.print()">Imprimir / Salvar PDF</button>
+        </div>
+      </div>
+
+      <div id="balancoResumo" class="resumo-grid"></div>
+      <div id="balancoTabelaWrap"></div>
+    </div>
+
+    <div id="abaDespesas" class="hidden">
+      <h2>Registrar Manutenção / Despesa do Imóvel</h2>
+      <div class="grid">
+        <div>
+          <label>Imóvel</label>
+          <select id="despesaImovelId" class="sel-form"></select>
+        </div>
+        <div>
+          <label>Valor (R$)</label>
+          <input id="despesaValor" type="number" step="0.01" placeholder="Ex.: 120.00" />
+        </div>
+        <div>
+          <label>Data</label>
+          <input id="despesaData" type="date" />
+        </div>
+        <div>
+          <label>Descrição (conserto, pintura, hidráulica...)</label>
+          <input id="despesaDescricao" placeholder="Ex.: Troca de torneira e reparo hidráulico" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="salvarDespesa()">Salvar Despesa</button>
+      </div>
+
+      <h2>Despesas Registradas</h2>
+      <div id="despesasLista" class="card-lista">Carregando despesas...</div>
+    </div>
+
+    <div id="abaHistorico" class="hidden">
+      <h2 style="margin-top:14px;">Histórico de Modificações e Auditoria</h2>
+      <div id="historicoLista" class="card-lista">Carregando histórico...</div>
+    </div>
+
+    <div id="abaNovo" class="hidden">
+      <h2>1. Proprietária e Responsável pela Assinatura</h2>
+      <div class="grid">
+        <div>
+          <label>Proprietária</label>
+          <input id="locadorNome" value="Jandira Lini Schneider" />
+        </div>
+        <div>
+          <label>CPF da Proprietária</label>
+          <input id="locadorCpf" value="000.000.000-00" />
+        </div>
+        <div>
+          <label>Identidade (RG) da Proprietária</label>
+          <input id="locadorRg" value="2.823.777" />
+        </div>
+        <div>
+          <label>Chave PIX</label>
+          <input id="locadorPix" value="00000000000" />
+        </div>
+        <div class="full">
+          <label>Endereço da Proprietária</label>
+          <input id="locadorEndereco" value="Rua Guilherme Lugisland, 60, Bairro Flor da Serra (segundo andar), Joaçaba/SC" />
+        </div>
+        <div>
+          <label>Responsável pela Assinatura / Gestão</label>
+          <input id="responsavelNome" value="Nadiele Schneider" />
+        </div>
+        <div>
+          <label>Endereço da Responsável</label>
+          <input id="responsavelEndereco" value="Rua Guilherme Lugisland, 60, Bairro Flor da Serra (segundo andar), Joaçaba/SC" />
+        </div>
+      </div>
+
+      <h2>2. Dados do Locatário</h2>
+      <div class="grid">
+        <div>
+          <label>Nome Completo</label>
+          <input id="locatarioNome" placeholder="Ex.: Maria da Silva" />
+        </div>
+        <div>
+          <label>CPF</label>
+          <input id="locatarioCpf" placeholder="000.000.000-00" />
+        </div>
+        <div>
+          <label>Identidade (RG)</label>
+          <input id="locatarioRg" placeholder="Ex.: 4.542.037" />
+        </div>
+        <div>
+          <label>WhatsApp</label>
+          <input id="locatarioWhatsapp" placeholder="49999999999" />
+        </div>
+        <div class="full">
+          <label>Endereço</label>
+          <input id="locatarioEndereco" placeholder="Rua, número, bairro, cidade/UF" />
+        </div>
+      </div>
+
+      <h2>3. Imóvel e Condições do Contrato</h2>
+      <div class="grid">
+        <div>
+          <label>Apelido do Imóvel</label>
+          <input id="imovelApelido" value="Apto 01 - Flor da Serra" />
+        </div>
+        <div>
+          <label>Tipo do Imóvel</label>
+          <input id="imovelTipo" value="APARTAMENTO" />
+        </div>
+        <div class="full">
+          <label>Endereço do Imóvel</label>
+          <input id="imovelEndereco" value="Rua Guilherme Lugisland, nº 60, Bairro Flor da Serra" />
+        </div>
+        <div>
+          <label>Cidade / UF</label>
+          <input id="imovelCidadeUf" value="Joaçaba/SC" />
+        </div>
+        <div>
+          <label>Valor Mensal (R$)</label>
+          <input id="valorAluguel" type="number" step="0.01" value="880.00" />
+        </div>
+        <div>
+          <label>Dia de Vencimento</label>
+          <input id="diaVencimento" type="number" min="1" max="31" value="10" />
+        </div>
+        <div>
+          <label>Prazo (meses)</label>
+          <input id="prazoMeses" type="number" min="1" value="12" />
+        </div>
+        <div>
+          <label>Data de Início</label>
+          <input id="dataInicio" type="date" value="2026-12-01" />
+        </div>
+        <div>
+          <label>Cor / Acabamento Pintura</label>
+          <input id="corPintura" value="Papel Picado" />
+        </div>
+        <div class="full">
+          <label>Marca / Acabamento Tinta</label>
+          <input id="acabamentoTinta" value="SUVINIL semi-brilho" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" onclick="gerarContratoCompleto()">Gerar Contrato e Baixar .DOCX</button>
+      </div>
+    </div>
+
+    <div id="status" class="status">Pronto.</div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin.startsWith("http") ? window.location.origin : "http://localhost:5021";
+    const DIAS_ANTECEDENCIA_RENOVACAO = 5;
+    let contratosCache = [];
+    let despesasCache = [];
+    let impostosCache = [];
+    let aguasCache = [];
+    const parcelaSelecionadaPorContrato = {};
+    let simularTudoPagoPeriodo = false;
+
+    function obterUsuarioAtivo() {
+      return localStorage.getItem("alisloc_usuario") || "Nadiele";
+    }
+
+    function salvarUsuarioAtivo() {
+      const sel = document.getElementById("usuarioAtivo");
+      localStorage.setItem("alisloc_usuario", sel.value);
+      document.getElementById("status").textContent = `Usuário ativo alterado para: ${sel.value}.`;
+    }
+
+    function headersAuditoria(extra = {}) {
+      return {
+        "X-Usuario": obterUsuarioAtivo(),
+        ...extra
+      };
+    }
+
+    function mostrarAba(aba) {
+      const isLista = aba === "lista";
+      const isImpostos = aba === "impostos";
+      const isAgua = aba === "agua";
+      const isBalanco = aba === "balanco";
+      const isDespesas = aba === "despesas";
+      const isHistorico = aba === "historico";
+      const isNovo = aba === "novo";
+
+      document.getElementById("abaLista").classList.toggle("hidden", !isLista);
+      document.getElementById("abaImpostos").classList.toggle("hidden", !isImpostos);
+      document.getElementById("abaAgua").classList.toggle("hidden", !isAgua);
+      document.getElementById("abaBalanco").classList.toggle("hidden", !isBalanco);
+      document.getElementById("abaDespesas").classList.toggle("hidden", !isDespesas);
+      document.getElementById("abaHistorico").classList.toggle("hidden", !isHistorico);
+      document.getElementById("abaNovo").classList.toggle("hidden", !isNovo);
+
+      document.getElementById("tabListaBtn").classList.toggle("active", isLista);
+      document.getElementById("tabImpostosBtn").classList.toggle("active", isImpostos);
+      document.getElementById("tabAguaBtn").classList.toggle("active", isAgua);
+      document.getElementById("tabBalancoBtn").classList.toggle("active", isBalanco);
+      document.getElementById("tabDespesasBtn").classList.toggle("active", isDespesas);
+      document.getElementById("tabHistoricoBtn").classList.toggle("active", isHistorico);
+      document.getElementById("tabNovoBtn").classList.toggle("active", isNovo);
+
+      if (isLista) carregarContratos();
+      if (isImpostos) carregarImpostos();
+      if (isAgua) carregarAguas();
+      if (isBalanco) {
+        atualizarOpcoesAnos();
+        renderizarBalancoGeral();
+      }
+      if (isDespesas) carregarDespesas();
+      if (isHistorico) carregarHistorico();
+    }
+
+    function abrirAbaImpostosParaContrato(contratoId) {
+      mostrarAba("impostos");
+      setTimeout(() => {
+        const sel = document.getElementById("impostoContratoId");
+        if (sel) sel.value = String(contratoId);
+      }, 80);
+    }
+
+    function abrirAbaAguaParaContrato(contratoId) {
+      mostrarAba("agua");
+      setTimeout(() => {
+        const sel = document.getElementById("aguaContratoId");
+        if (sel) sel.value = String(contratoId);
+      }, 80);
+    }
+
+    function moeda(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatarData(valorData) {
+      if (!valorData) return "-";
+      const parteData = String(valorData).split("T")[0];
+      const [ano, mes, dia] = parteData.split("-");
+      return ano && mes && dia ? `${dia}/${mes}/${ano}` : valorData;
+    }
+
+    function formatarDataHora(valorDataHora) {
+      if (!valorDataHora) return "-";
+      const d = new Date(valorDataHora);
+      if (isNaN(d.getTime())) return String(valorDataHora);
+      return d.toLocaleString("pt-BR");
+    }
+
+    function calcularDataFim(dataInicioIso, prazoMeses) {
+      const partes = String(dataInicioIso || "").split("T")[0].split("-");
+      if (partes.length !== 3) return "-";
+      const ano = parseInt(partes[0], 10);
+      const mes = parseInt(partes[1], 10) - 1;
+      const dia = parseInt(partes[2], 10);
+      const dataFim = new Date(ano, mes + parseInt(prazoMeses || 0, 10), dia);
+      const d = String(dataFim.getDate()).padStart(2, "0");
+      const m = String(dataFim.getMonth() + 1).padStart(2, "0");
+      const a = dataFim.getFullYear();
+      return `${d}/${m}/${a}`;
+    }
+
+    function obterDataEncerramentoDate(contrato) {
+      if (contrato.dataFim) {
+        const partes = String(contrato.dataFim).split("T")[0].split("-");
+        if (partes.length === 3) {
+          const d = new Date(parseInt(partes[0], 10), parseInt(partes[1], 10) - 1, parseInt(partes[2], 10));
+          d.setHours(0, 0, 0, 0);
+          return d;
+        }
+      }
+      if (contrato.dataInicio && contrato.prazoMeses) {
+        const partes = String(contrato.dataInicio).split("T")[0].split("-");
+        if (partes.length === 3) {
+          const d = new Date(parseInt(partes[0], 10), parseInt(partes[1], 10) - 1 + parseInt(contrato.prazoMeses, 10), parseInt(partes[2], 10));
+          d.setHours(0, 0, 0, 0);
+          return d;
+        }
+      }
+      return null;
+    }
+
+    function avaliarRenovacaoContrato(contrato, dataReferencia = new Date()) {
+      const fim = obterDataEncerramentoDate(contrato);
+      if (!fim) return { avisar: false, diasRestantes: null, dataFimStr: "-" };
+
+      const hoje = new Date(dataReferencia);
+      hoje.setHours(0, 0, 0, 0);
+
+      const diffMs = fim.getTime() - hoje.getTime();
+      const diasRestantes = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      const dataFimStr = `${String(fim.getDate()).padStart(2, "0")}/${String(fim.getMonth() + 1).padStart(2, "0")}/${fim.getFullYear()}`;
+
+      const avisar = diasRestantes <= DIAS_ANTECEDENCIA_RENOVACAO;
+      return { avisar, diasRestantes, dataFimStr };
+    }
+
+    function chaveRenovacao(contrato) {
+      const fim = obterDataEncerramentoDate(contrato);
+      const ciclo = fim ? `${fim.getFullYear()}-${String(fim.getMonth() + 1).padStart(2, "0")}-${String(fim.getDate()).padStart(2, "0")}` : "ciclo";
+      return `alisloc_renovacao_${contrato.id}_${ciclo}`;
+    }
+
+    function solicitarRenovacao(contratoId, nomeLocatario, dataFimStr) {
+      const contrato = contratosCache.find(c => c.id === contratoId);
+      const chave = contrato ? chaveRenovacao(contrato) : `alisloc_renovacao_${contratoId}`;
+      const usuario = obterUsuarioAtivo();
+
+      localStorage.setItem(chave, `${usuario} em ${new Date().toLocaleDateString("pt-BR")}`);
+      document.getElementById("status").textContent =
+        `Solicitação de renovação registrada para ${nomeLocatario} (encerramento em ${dataFimStr}) por ${usuario}. Agora você pode reajustar o valor e gerar o novo .DOCX.`;
+      renderizarContratos();
+    }
+
+    function calcularMultaEJuros(parcela, contrato) {
+      if (!parcela || parcela.paga || parcela.dataPagamento) {
+        return { multa: 0, juros: 0, total: Number(parcela?.valorOriginal || 0), diasAtraso: 0 };
+      }
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const venc = new Date(String(parcela.dataVencimento).split("T")[0] + "T00:00:00");
+
+      const diffMs = hoje - venc;
+      const diasAtraso = diffMs > 0 ? Math.floor(diffMs / (1000 * 60 * 60 * 24)) : 0;
+      const valorBase = Number(parcela.valorOriginal ?? contrato.valorAluguel ?? 0);
+      const pctMulta = Number(contrato.percentualMultaAtraso ?? 10) / 100;
+      const pctJurosMes = Number(contrato.percentualJurosMensal ?? 1) / 100;
+
+      if (diasAtraso <= 0) {
+        return { multa: 0, juros: 0, total: valorBase, diasAtraso: 0 };
+      }
+
+      const multa = valorBase * pctMulta;
+      const juros = valorBase * pctJurosMes * (diasAtraso / 30);
+      return { multa, juros, total: valorBase + multa + juros, diasAtraso };
+    }
+
+    function obterParcelaReferencia(contrato) {
+      const parcelas = Array.isArray(contrato.parcelas)
+        ? [...contrato.parcelas].sort((a, b) => a.numeroParcela - b.numeroParcela)
+        : [];
+      if (!parcelas.length) return null;
+
+      const selecionadaId = parcelaSelecionadaPorContrato[contrato.id];
+      if (selecionadaId) {
+        const achada = parcelas.find(p => p.id === selecionadaId);
+        if (achada) return achada;
+      }
+
+      const hoje = new Date();
+      const anoAtual = hoje.getFullYear();
+      const mesAtual = hoje.getMonth() + 1;
+
+      const doMesAtual = parcelas.find(p => {
+        const partes = String(p.dataVencimento || "").split("T")[0].split("-");
+        if (partes.length < 2) return false;
+        return parseInt(partes[0], 10) === anoAtual && parseInt(partes[1], 10) === mesAtual;
+      });
+      if (doMesAtual) return doMesAtual;
+
+      return parcelas.find(p => !p.paga && !p.dataPagamento) || parcelas[parcelas.length - 1];
+    }
+
+    function selecionarParcela(contratoId, parcelaId) {
+      parcelaSelecionadaPorContrato[contratoId] = parseInt(parcelaId, 10);
+      renderizarContratos();
+    }
+
+    function escaparAspas(texto) {
+      return String(texto || "").replace(/'/g, "\\'");
+    }
+
+    function obterResumoImpostoContrato(contratoId) {
+      const doContrato = impostosCache.filter(i => i.contratoId === contratoId);
+      if (!doContrato.length) return null;
+
+      const anoMaisRecente = Math.max(...doContrato.map(i => Number(i.anoReferencia || 0)));
+      const parcelasAno = doContrato
+        .filter(i => Number(i.anoReferencia) === anoMaisRecente)
+        .sort((a, b) => a.numeroParcela - b.numeroParcela);
+
+      const pagas = parcelasAno.filter(i => i.pago).length;
+      const total = parcelasAno.length;
+      const proximaAberta = parcelasAno.find(i => !i.pago) || null;
+      const quitado = pagas >= total && total > 0;
+
+      return {
+        ano: anoMaisRecente,
+        pagas,
+        total,
+        quitado,
+        proximaAberta
+      };
+    }
+
+    function obterResumoAguaContrato(contratoId) {
+      const doContrato = aguasCache.filter(a => a.contratoId === contratoId);
+      if (!doContrato.length) return null;
+
+      const ordenada = [...doContrato].sort((a, b) =>
+        String(b.dataVencimento || "").localeCompare(String(a.dataVencimento || ""))
+      );
+      const maisRecente = ordenada[0];
+      const emAberto = doContrato.filter(a => !a.pago).length;
+
+      return {
+        maisRecente,
+        emAberto,
+        total: doContrato.length
+      };
+    }
+
+    function abrirEdicaoContrato(contratoId) {
+      const c = contratosCache.find(item => item.id === contratoId);
+      if (!c) return;
+
+      document.getElementById("editContratoId").value = c.id;
+      document.getElementById("editLocatarioNome").value = c.locatario?.nome || "";
+      document.getElementById("editImovelApelido").value = c.imovel?.apelido || "";
+      document.getElementById("editDataInicio").value = String(c.dataInicio || "").split("T")[0];
+      document.getElementById("editPrazoMeses").value = c.prazoMeses || 12;
+      document.getElementById("editValorAluguel").value = Number(c.valorAluguel || 0).toFixed(2);
+      document.getElementById("editDiaVencimento").value = c.diaVencimento || 10;
+
+      const box = document.getElementById("boxEditarContrato");
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function fecharEdicaoContrato() {
+      document.getElementById("boxEditarContrato").classList.add("hidden");
+    }
+
+    async function salvarEdicaoContrato() {
+      const id = parseInt(document.getElementById("editContratoId").value, 10);
+      const statusEl = document.getElementById("status");
+
+      const payload = {
+        locatarioNome: document.getElementById("editLocatarioNome").value.trim(),
+        imovelApelido: document.getElementById("editImovelApelido").value.trim(),
+        dataInicio: document.getElementById("editDataInicio").value,
+        prazoMeses: parseInt(document.getElementById("editPrazoMeses").value, 10),
+        valorAluguel: parseFloat(document.getElementById("editValorAluguel").value),
+        diaVencimento: parseInt(document.getElementById("editDiaVencimento").value, 10)
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/Contratos/${id}`, {
+          method: "PUT",
+          headers: headersAuditoria({ "Content-Type": "application/json" }),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+
+        fecharEdicaoContrato();
+        statusEl.textContent = `Contrato #${id} atualizado com sucesso por ${obterUsuarioAtivo()}!`;
+        await carregarContratos();
+      } catch (err) {
+        statusEl.textContent = `Erro ao salvar edição: ${err.message}`;
+      }
+    }
+
+    // --- IMPOSTOS ANUAIS (IPTU) ---
+    function atualizarSimulacaoImposto() {
+      const valor = parseFloat(document.getElementById("impostoValorTotal").value);
+      const parcelas = parseInt(document.getElementById("impostoParcelas").value, 10) || 1;
+      const preview = document.getElementById("impostoPreview");
+
+      if (isNaN(valor) || valor <= 0) {
+        preview.textContent = "Informe o valor para visualizar o parcelamento.";
+        return;
+      }
+
+      const cada = valor / parcelas;
+      preview.textContent = parcelas === 1
+        ? `Cota única de ${moeda(valor)}.`
+        : `${parcelas}x de aproximadamente ${moeda(cada)} (total ${moeda(valor)}).`;
+    }
+
+    async function carregarImpostos() {
+      const selContrato = document.getElementById("impostoContratoId");
+      const anoInput = document.getElementById("impostoAno");
+      const vencInput = document.getElementById("impostoPrimeiroVenc");
+
+      if (anoInput && !anoInput.value) anoInput.value = new Date().getFullYear();
+      if (vencInput && !vencInput.value) vencInput.value = new Date().toISOString().split("T")[0];
+
+      const ordenados = [...contratosCache].sort((a, b) =>
+        (a.locatario?.nome || "").localeCompare(b.locatario?.nome || "", "pt-BR", { sensitivity: "base" })
+      );
+
+      if (selContrato) {
+        selContrato.innerHTML = ordenados.map(c =>
+          `<option value="${c.id}">${c.locatario?.nome || `Contrato #${c.id}`} — ${c.imovel?.apelido || "Imóvel"}</option>`
+        ).join("");
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/Impostos`);
+        if (res.ok) impostosCache = await res.json();
+      } catch {
+        impostosCache = [];
+      }
+
+      const filtroSel = document.getElementById("filtroAnoImposto");
+      if (filtroSel) {
+        const atual = filtroSel.value || "TODOS";
+        const anos = [...new Set(impostosCache.map(i => String(i.anoReferencia)))].sort().reverse();
+        filtroSel.innerHTML = `<option value="TODOS">Todos os Anos</option>` +
+          anos.map(a => `<option value="${a}">Ano ${a}</option>`).join("");
+        if ([...filtroSel.options].some(o => o.value === atual)) filtroSel.value = atual;
+      }
+
+      renderizarImpostos();
+    }
+
+    function renderizarImpostos() {
+      const lista = document.getElementById("impostosLista");
+      const anoFiltro = document.getElementById("filtroAnoImposto")?.value || "TODOS";
+
+      const filtrados = anoFiltro === "TODOS"
+        ? impostosCache
+        : impostosCache.filter(i => String(i.anoReferencia) === anoFiltro);
+
+      if (!filtrados.length) {
+        lista.innerHTML = `<div class="item"><div>Nenhuma parcela de imposto lançada para este filtro.</div></div>`;
+        return;
+      }
+
+      lista.innerHTML = filtrados.map(i => {
+        const nome = i.contrato?.locatario?.nome || `Contrato #${i.contratoId}`;
+        const imovel = i.contrato?.imovel?.apelido || "";
+        const badge = i.pago
+          ? `<span class="badge-pago">PAGO • ${formatarData(i.dataPagamento)}</span>`
+          : `<span class="badge-aberto">EM ABERTO</span>`;
+
+        const botoes = !i.pago
+          ? `<button class="btn-pix" onclick="pagarImposto(${i.id}, 'PIX', '${i.dataVencimento}')">Pago - PIX</button>
+             <button class="btn-din" onclick="pagarImposto(${i.id}, 'Dinheiro', '${i.dataVencimento}')">Pago - Dinheiro</button>`
+          : ``;
+
+        return `
+          <div class="item">
+            <div>
+              <div class="nome">${nome} • IPTU ${i.anoReferencia} (${i.numeroParcela}/${i.totalParcelas})</div>
+              <div class="detalhe">${imovel} • Vencimento: <b>${formatarData(i.dataVencimento)}</b> • Lançado por ${i.registradoPor || "Nadiele"}</div>
+            </div>
+            <div>${badge}</div>
+            <div class="multa-box">
+              <div>Valor da cota: <b>${moeda(i.valor)}</b></div>
+              ${i.pago ? `<div class="detalhe">Forma: ${i.formaPagamento || "PIX"}</div>` : ``}
+            </div>
+            <div class="acoes">
+              ${botoes}
+              <button class="btn-del" onclick="excluirImposto(${i.id})">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function lancarImpostoAnual() {
+      const contratoId = parseInt(document.getElementById("impostoContratoId").value, 10);
+      const anoReferencia = parseInt(document.getElementById("impostoAno").value, 10);
+      const valorTotal = parseFloat(document.getElementById("impostoValorTotal").value);
+      const quantidadeParcelas = parseInt(document.getElementById("impostoParcelas").value, 10);
+      const primeiroVencimento = document.getElementById("impostoPrimeiroVenc").value;
+      const statusEl = document.getElementById("status");
+
+      if (!contratoId || isNaN(anoReferencia) || isNaN(valorTotal) || valorTotal <= 0 || !primeiroVencimento) {
+        alert("Preencha o contrato, o ano, o valor total do imposto e a data da 1ª parcela.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/Impostos`, {
+          method: "POST",
+          headers: headersAuditoria({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            contratoId,
+            anoReferencia,
+            valorTotal,
+            quantidadeParcelas,
+            primeiroVencimento
+          })
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+
+        document.getElementById("impostoValorTotal").value = "";
+        atualizarSimulacaoImposto();
+        statusEl.textContent = `Imposto ${anoReferencia} (${moeda(valorTotal)} em ${quantidadeParcelas}x) lançado por ${obterUsuarioAtivo()}!`;
+        await carregarImpostos();
+      } catch (err) {
+        statusEl.textContent = `Erro ao lançar imposto: ${err.message}`;
+      }
+    }
+
+    async function pagarImposto(impostoId, formaPagamento, dataVencimentoIso) {
+      const statusEl = document.getElementById("status");
+      const vencimentoFormatado = formatarData(dataVencimentoIso);
+
+      const resposta = prompt(
+        `Pagamento de Imposto via ${formaPagamento}\n` +
+        `Vencimento: ${vencimentoFormatado}\n\n` +
+        `Digite a data em que foi pago (DD/MM/AAAA):`,
+        vencimentoFormatado
+      );
+      if (resposta === null) return;
+
+      const partes = (resposta.trim() || vencimentoFormatado).split("/");
+      if (partes.length !== 3) {
+        alert("Use o formato DD/MM/AAAA.");
+        return;
+      }
+
+      const [dia, mes, ano] = partes.map(p => p.trim());
+      const dataIso = `${ano}-${mes.padStart(2, "0")}-${dia.padStart(2, "0")}`;
+
+      try {
+        const url = `${API_BASE}/api/Impostos/${impostoId}/pagar?dataPagamento=${encodeURIComponent(dataIso)}&formaPagamento=${encodeURIComponent(formaPagamento)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: headersAuditoria()
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+
+        statusEl.textContent = `Parcela de imposto #${impostoId} paga (${formaPagamento}) em ${dia.padStart(2, "0")}/${mes.padStart(2, "0")}/${ano} por ${obterUsuarioAtivo()}!`;
+        await carregarImpostos();
+        if (!document.getElementById("abaLista").classList.contains("hidden")) {
+          renderizarContratos();
+        }
+      } catch (err) {
+        statusEl.textContent = `Erro ao baixar imposto: ${err.message}`;
+      }
+    }
+
+    async function excluirImposto(impostoId) {
+      if (!confirm("Remover esta parcela de imposto?")) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/Impostos/${impostoId}`, {
+          method: "DELETE",
+          headers: headersAuditoria()
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+        document.getElementById("status").textContent = `Parcela de imposto #${impostoId} removida por ${obterUsuarioAtivo()}.`;
+        await carregarImpostos();
+      } catch (err) {
+        document.getElementById("status").textContent = `Erro ao excluir imposto: ${err.message}`;
+      }
+    }
+
+    // --- ÁGUA À PARTE (MORADORAS) ---
+    async function carregarAguas() {
+      const selContrato = document.getElementById("aguaContratoId");
+      const mesInput = document.getElementById("aguaMesReferencia");
+      const vencInput = document.getElementById("aguaVencimento");
+
+      const hoje = new Date();
+      if (mesInput && !mesInput.value) {
+        const m = String(hoje.getMonth() + 1).padStart(2, "0");
+        mesInput.value = `${m}/${hoje.getFullYear()}`;
+      }
+      if (vencInput && !vencInput.value) {
+        vencInput.value = hoje.toISOString().split("T")[0];
+      }
+
+      const ordenados = [...contratosCache].sort((a, b) =>
+        (a.locatario?.nome || "").localeCompare(b.locatario?.nome || "", "pt-BR", { sensitivity: "base" })
+      );
+
+      if (selContrato) {
+        selContrato.innerHTML = ordenados.map(c =>
+          `<option value="${c.id}">${c.locatario?.nome || `Contrato #${c.id}`} — ${c.imovel?.apelido || "Imóvel"}</option>`
+        ).join("");
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/Aguas`);
+        if (res.ok) aguasCache = await res.json();
+      } catch {
+        aguasCache = [];
+      }
+
+      const filtroSel = document.getElementById("filtroMesAgua");
+      if (filtroSel) {
+        const atual = filtroSel.value || "TODOS";
+        const meses = [...new Set(aguasCache.map(a => String(a.mesReferencia || "").trim()).filter(Boolean))];
+        filtroSel.innerHTML = `<option value="TODOS">Todos os Meses</option>` +
+          meses.map(m => `<option value="${m}">${m}</option>`).join("");
+        if ([...filtroSel.options].some(o => o.value === atual)) filtroSel.value = atual;
+      }
+
+      renderizarAguas();
+    }
+
+    function renderizarAguas() {
+      const lista = document.getElementById("aguasLista");
+      const mesFiltro = document.getElementById("filtroMesAgua")?.value || "TODOS";
+
+      const filtrados = mesFiltro === "TODOS"
+        ? aguasCache
+        : aguasCache.filter(a => String(a.mesReferencia || "").trim() === mesFiltro);
+
+      if (!filtrados.length) {
+        lista.innerHTML = `<div class="item"><div>Nenhum lançamento de água encontrado para este filtro.</div></div>`;
+        return;
+      }
+
+      lista.innerHTML = filtrados.map(a => {
+        const nome = a.contrato?.locatario?.nome || `Contrato #${a.contratoId}`;
+        const imovel = a.contrato?.imovel?.apelido || "";
+        const badge = a.pago
+          ? `<span class="badge-pago">PAGA • ${formatarData(a.dataPagamento)}</span>`
+          : `<span class="badge-aberto">NÃO PAGA</span>`;
+
+        const botoes = !a.pago
+          ? `<button class="btn-pix" onclick="pagarAgua(${a.id}, 'PIX', '${a.dataVencimento}')">Pago - PIX</button>
+             <button class="btn-din" onclick="pagarAgua(${a.id}, 'Dinheiro', '${a.dataVencimento}')">Pago - Dinheiro</button>`
+          : ``;
+
+        return `
+          <div class="item">
+            <div>
+              <div class="nome">${nome} • Água (${a.mesReferencia})</div>
+              <div class="detalhe">${imovel} • Vencimento: <b>${formatarData(a.dataVencimento)}</b> • Lançado por ${a.registradoPor || "Nadiele"}</div>
+            </div>
+            <div>${badge}</div>
+            <div class="multa-box">
+              <div>Valor da água: <b>${moeda(a.valor)}</b></div>
+              ${a.pago ? `<div class="detalhe">Forma: ${a.formaPagamento || "PIX"}</div>` : ``}
+            </div>
+            <div class="acoes">
+              ${botoes}
+              <button class="btn-del" onclick="excluirAgua(${a.id})">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function lancarAgua() {
+      const contratoId = parseInt(document.getElementById("aguaContratoId").value, 10);
+      const mesReferencia = document.getElementById("aguaMesReferencia").value.trim();
+      const valor = parseFloat(document.getElementById("aguaValor").value);
+      const dataVencimento = document.getElementById("aguaVencimento").value;
+      const pago = document.getElementById("aguaPago").checked;
+      const formaPagamento = document.getElementById("aguaFormaPagamento").value;
+      const statusEl = document.getElementById("status");
+
+      if (!contratoId || !mesReferencia || isNaN(valor) || valor <= 0 || !dataVencimento) {
+        alert("Preencha o contrato/moradora, o mês de referência, o valor da água e o vencimento.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/Aguas`, {
+          method: "POST",
+          headers: headersAuditoria({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            contratoId,
+            mesReferencia,
+            valor,
+            dataVencimento,
+            pago,
+            dataPagamento: pago ? dataVencimento : null,
+            formaPagamento: pago ? formaPagamento : null
+          })
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+
+        document.getElementById("aguaValor").value = "";
+        document.getElementById("aguaPago").checked = false;
+        statusEl.textContent = `Água ${mesReferencia} (${moeda(valor)} • ${pago ? "Paga" : "Em aberto"}) salva por ${obterUsuarioAtivo()}!`;
+        await carregarAguas();
+      } catch (err) {
+        statusEl.textContent = `Erro ao salvar água: ${err.message}`;
+      }
+    }
+
+    async function pagarAgua(aguaId, formaPagamento, dataVencimentoIso) {
+      const statusEl = document.getElementById("status");
+      const vencimentoFormatado = formatarData(dataVencimentoIso);
+
+      const resposta = prompt(
+        `Pagamento de Água via ${formaPagamento}\n` +
+        `Vencimento: ${vencimentoFormatado}\n\n` +
+        `Digite a data em que foi paga (DD/MM/AAAA):`,
+        vencimentoFormatado
+      );
+      if (resposta === null) return;
+
+      const partes = (resposta.trim() || vencimentoFormatado).split("/");
+      if (partes.length !== 3) {
+        alert("Use o formato DD/MM/AAAA.");
+        return;
+      }
+
+      const [dia, mes, ano] = partes.map(p => p.trim());
+      const dataIso = `${ano}-${mes.padStart(2, "0")}-${dia.padStart(2, "0")}`;
+
+      try {
+        const url = `${API_BASE}/api/Aguas/${aguaId}/pagar?dataPagamento=${encodeURIComponent(dataIso)}&formaPagamento=${encodeURIComponent(formaPagamento)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: headersAuditoria()
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+
+        statusEl.textContent = `Água #${aguaId} marcada como PAGA (${formaPagamento}) em ${dia.padStart(2, "0")}/${mes.padStart(2, "0")}/${ano} por ${obterUsuarioAtivo()}!`;
+        await carregarAguas();
+        if (!document.getElementById("abaLista").classList.contains("hidden")) {
+          renderizarContratos();
+        }
+      } catch (err) {
+        statusEl.textContent = `Erro ao baixar água: ${err.message}`;
+      }
+    }
+
+    async function excluirAgua(aguaId) {
+      if (!confirm("Remover este lançamento de água?")) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/Aguas/${aguaId}`, {
+          method: "DELETE",
+          headers: headersAuditoria()
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+        document.getElementById("status").textContent = `Lançamento de água #${aguaId} removido por ${obterUsuarioAtivo()}.`;
+        await carregarAguas();
+      } catch (err) {
+        document.getElementById("status").textContent = `Erro ao excluir água: ${err.message}`;
+      }
+    }
+
+    // --- BALANÇO GERAL ---
+    function atualizarOpcoesAnos() {
+      const select = document.getElementById("filtroAnoBalanco");
+      if (!select) return;
+      const valorAnterior = select.value || "TODOS";
+      const anos = new Set();
+
+      contratosCache.forEach(c => {
+        (c.parcelas || []).forEach(p => {
+          const ano = String(p.dataVencimento || "").split("-")[0];
+          if (ano && ano.length === 4) anos.add(ano);
+        });
+      });
+
+      impostosCache.forEach(i => {
+        if (i.anoReferencia) anos.add(String(i.anoReferencia));
+      });
+
+      aguasCache.forEach(a => {
+        const ano = String(a.dataVencimento || "").split("-")[0];
+        if (ano && ano.length === 4) anos.add(ano);
+      });
+
+      const ordenados = [...anos].sort();
+      select.innerHTML = `<option value="TODOS">Todo o Histórico (Todos os Anos)</option>` +
+        ordenados.map(a => `<option value="${a}">Ano ${a}</option>`).join("");
+
+      if ([...select.options].some(o => o.value === valorAnterior)) {
+        select.value = valorAnterior;
+      }
+    }
+
+    function alternarSimulacaoPeriodo() {
+      simularTudoPagoPeriodo = !simularTudoPagoPeriodo;
+      const btn = document.getElementById("btnSimularPeriodo");
+      btn.textContent = simularTudoPagoPeriodo
+        ? "Simular Tudo Pago em Dia: LIGADO"
+        : "Simular Tudo Pago em Dia: DESLIGADO";
+      renderizarBalancoGeral();
+    }
+
+    function renderizarBalancoGeral() {
+      const resumoEl = document.getElementById("balancoResumo");
+      const tabelaWrap = document.getElementById("balancoTabelaWrap");
+      const statusEl = document.getElementById("status");
+      const anoFiltro = document.getElementById("filtroAnoBalanco")?.value || "TODOS";
+
+      const ordenados = [...contratosCache].sort((a, b) => {
+        const nomeA = (a.locatario?.nome || "").trim();
+        const nomeB = (b.locatario?.nome || "").trim();
+        return nomeA.localeCompare(nomeB, "pt-BR", { sensitivity: "base" });
+      });
+
+      let receitaMensalAtual = 0;
+      let totalPrevistoPeriodo = 0;
+      let totalRecebidoOuSimulado = 0;
+      let totalEmAberto = 0;
+      let totalParcelasPeriodo = 0;
+
+      const linhas = ordenados.map(c => {
+        const nome = c.locatario?.nome || "Sem nome";
+        const diaVenc = c.diaVencimento ?? "-";
+        const valorMensal = Number(c.valorAluguel || 0);
+        receitaMensalAtual += valorMensal;
+
+        const todasParcelas = Array.isArray(c.parcelas) ? c.parcelas : [];
+        const parcelasFiltradas = anoFiltro === "TODOS"
+          ? todasParcelas
+          : todasParcelas.filter(p => String(p.dataVencimento || "").startsWith(`${anoFiltro}-`));
+
+        const qtdParcelas = parcelasFiltradas.length || (anoFiltro === "TODOS" ? Number(c.prazoMeses || 0) : 0);
+        totalParcelasPeriodo += qtdParcelas;
+
+        const totalContratoPeriodo = parcelasFiltradas.length
+          ? parcelasFiltradas.reduce((acc, p) => acc + Number(p.valorOriginal ?? valorMensal), 0)
+          : valorMensal * qtdParcelas;
+
+        const pagoNoBanco = parcelasFiltradas
+          .filter(p => p.paga || p.dataPagamento)
+          .reduce((acc, p) => acc + Number(p.valorTotalPago ?? p.valorOriginal ?? valorMensal), 0);
+
+        const recebidoConsiderado = simularTudoPagoPeriodo ? totalContratoPeriodo : pagoNoBanco;
+        const pendenteConsiderado = Math.max(0, totalContratoPeriodo - recebidoConsiderado);
+
+        totalPrevistoPeriodo += totalContratoPeriodo;
+        totalRecebidoOuSimulado += recebidoConsiderado;
+        totalEmAberto += pendenteConsiderado;
+
+        return `
+          <tr>
+            <td><b>${nome}</b></td>
+            <td>Todo dia ${diaVenc}</td>
+            <td>${qtdParcelas}x</td>
+            <td>${moeda(valorMensal)}</td>
+            <td><b>${moeda(totalContratoPeriodo)}</b></td>
+            <td style="color:#63e6be;">${moeda(recebidoConsiderado)}</td>
+            <td style="color:${pendenteConsiderado > 0 ? "#ffd43b" : "#63e6be"};">${moeda(pendenteConsiderado)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const impostosFiltrados = anoFiltro === "TODOS"
+        ? impostosCache
+        : impostosCache.filter(i => String(i.anoReferencia) === anoFiltro);
+
+      const impostosPagos = impostosFiltrados
+        .filter(i => simularTudoPagoPeriodo || i.pago)
+        .reduce((acc, i) => acc + Number(i.valor || 0), 0);
+
+      const aguasFiltradas = anoFiltro === "TODOS"
+        ? aguasCache
+        : aguasCache.filter(a => String(a.dataVencimento || "").startsWith(`${anoFiltro}-`));
+
+      const aguasPagas = aguasFiltradas
+        .filter(a => simularTudoPagoPeriodo || a.pago)
+        .reduce((acc, a) => acc + Number(a.valor || 0), 0);
+
+      const despesasFiltradas = anoFiltro === "TODOS"
+        ? despesasCache
+        : despesasCache.filter(d => String(d.dataDespesa || "").startsWith(`${anoFiltro}-`));
+
+      const totalDespesas = despesasFiltradas.reduce((acc, d) => acc + Number(d.valor || 0), 0);
+      const resultadoLiquido = (totalRecebidoOuSimulado + impostosPagos + aguasPagas) - totalDespesas;
+      const escopoTexto = anoFiltro === "TODOS" ? "Todo o Histórico" : `Ano ${anoFiltro}`;
+
+      resumoEl.innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Receita Mensal Atual</div>
+          <div class="kpi-val neutro">${moeda(receitaMensalAtual)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Aluguéis Previstos (${escopoTexto})</div>
+          <div class="kpi-val">${moeda(totalPrevistoPeriodo)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Aluguéis Recebidos</div>
+          <div class="kpi-val">${moeda(totalRecebidoOuSimulado)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">IPTU + Água Recebidos</div>
+          <div class="kpi-val neutro">${moeda(impostosPagos + aguasPagas)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Despesas (${escopoTexto})</div>
+          <div class="kpi-val despesa">-${moeda(totalDespesas)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Líquido (${escopoTexto})</div>
+          <div class="kpi-val alerta">${moeda(resultadoLiquido)}</div>
+        </div>
+      `;
+
+      tabelaWrap.innerHTML = ordenados.length ? `
+        <table class="balanco">
+          <thead>
+            <tr>
+              <th>Locatária</th>
+              <th>Data Pagamento</th>
+              <th>Parcelas</th>
+              <th>Mensalidade</th>
+              <th>Total Aluguel (${escopoTexto})</th>
+              <th>${simularTudoPagoPeriodo ? "Pago (Simulado)" : "Pago"}</th>
+              <th>A Receber</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${linhas}
+            <tr>
+              <td colspan="2"><b>TOTAL CONSOLIDADO (${ordenados.length} contratos)</b></td>
+              <td>${totalParcelasPeriodo}x</td>
+              <td>${moeda(receitaMensalAtual)}</td>
+              <td>${moeda(totalPrevistoPeriodo)}</td>
+              <td style="color:#63e6be;">${moeda(totalRecebidoOuSimulado)}</td>
+              <td style="color:${totalEmAberto > 0 ? "#ffd43b" : "#63e6be"};">${moeda(totalEmAberto)}</td>
+            </tr>
+          </tbody>
+        </table>
+      ` : `<div class="item" style="margin-top:14px;"><div>Nenhum contrato cadastrado para gerar o balanço.</div></div>`;
+
+      statusEl.textContent = `Balanço (${escopoTexto}): Aluguéis ${moeda(totalRecebidoOuSimulado)} + IPTU ${moeda(impostosPagos)} + Água ${moeda(aguasPagas)} - Despesas ${moeda(totalDespesas)} = Líquido ${moeda(resultadoLiquido)}.`;
+    }
+
+    async function carregarDespesas() {
+      const sel = document.getElementById("despesaImovelId");
+      const lista = document.getElementById("despesasLista");
+      const dataInput = document.getElementById("despesaData");
+      if (dataInput && !dataInput.value) {
+        dataInput.value = new Date().toISOString().split("T")[0];
+      }
+
+      const imoveisMap = new Map();
+      contratosCache.forEach(c => {
+        if (c.imovel?.id) imoveisMap.set(c.imovel.id, c.imovel.apelido || `Imóvel #${c.imovel.id}`);
+      });
+      if (sel) {
+        sel.innerHTML = [...imoveisMap.entries()].map(([id, nome]) => `<option value="${id}">${nome}</option>`).join("");
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/Despesas`);
+        if (res.ok) despesasCache = await res.json();
+      } catch {
+        despesasCache = [];
+      }
+
+      if (!despesasCache.length) {
+        lista.innerHTML = `<div class="item"><div>Nenhuma despesa registrada ainda.</div></div>`;
+        return;
+      }
+
+      lista.innerHTML = despesasCache.map(d => `
+        <div class="item" style="grid-template-columns: 1.8fr auto;">
+          <div>
+            <div class="nome">${d.imovel?.apelido || `Imóvel #${d.imovelId}`} — <span style="color:#ff8787;">-${moeda(d.valor)}</span> <span class="badge-user">${d.registradoPor || "Nadiele"}</span></div>
+            <div class="detalhe">${d.descricao || "-"} • Data: ${formatarData(d.dataDespesa)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function salvarDespesa() {
+      const imovelId = parseInt(document.getElementById("despesaImovelId").value, 10);
+      const valor = parseFloat(document.getElementById("despesaValor").value);
+      const dataDespesa = document.getElementById("despesaData").value;
+      const descricao = document.getElementById("despesaDescricao").value.trim();
+      const statusEl = document.getElementById("status");
+
+      if (!imovelId || isNaN(valor) || valor <= 0 || !descricao) {
+        alert("Preencha o imóvel, um valor válido e a descrição da despesa.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/Despesas`, {
+          method: "POST",
+          headers: headersAuditoria({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ imovelId, valor, dataDespesa, descricao })
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+
+        document.getElementById("despesaValor").value = "";
+        document.getElementById("despesaDescricao").value = "";
+        statusEl.textContent = `Despesa de ${moeda(valor)} registrada por ${obterUsuarioAtivo()}!`;
+        await carregarDespesas();
+      } catch (err) {
+        statusEl.textContent = `Erro ao salvar despesa: ${err.message}`;
+      }
+    }
+
+    async function carregarHistorico() {
+      const wrap = document.getElementById("historicoLista");
+      const statusEl = document.getElementById("status");
+      try {
+        const res = await fetch(`${API_BASE}/api/Contratos/historico`);
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+        const itens = await res.json();
+
+        if (!itens.length) {
+          wrap.innerHTML = `<div class="item"><div>Nenhuma modificação registrada até o momento.</div></div>`;
+          statusEl.textContent = "Histórico vazio.";
+          return;
+        }
+
+        wrap.innerHTML = itens.map(h => `
+          <div class="item" style="grid-template-columns: 1.8fr auto;">
+            <div>
+              <div class="nome">${h.acao} <span class="badge-user">${h.usuario || "Nadiele"}</span></div>
+              <div class="detalhe" style="margin-top:4px;">${h.detalhes}</div>
+            </div>
+            <div class="detalhe" style="text-align:right;">${formatarDataHora(h.dataHora)}</div>
+          </div>
+        `).join("");
+
+        statusEl.textContent = `Exibindo ${itens.length} registro(s) no histórico de modificações.`;
+      } catch (err) {
+        wrap.innerHTML = `<div class="item"><div>Erro ao carregar histórico (verifique se a migration do banco foi aplicada).</div></div>`;
+        statusEl.textContent = `Falha no histórico: ${err.message}`;
+      }
+    }
+
+    function renderizarContratos() {
+      const listaEl = document.getElementById("lista");
+      const bannerEl = document.getElementById("alertaRenovacaoBanner");
+      const statusEl = document.getElementById("status");
+
+      const ordenados = [...contratosCache].sort((a, b) => {
+        const nomeA = (a.locatario?.nome || "").trim();
+        const nomeB = (b.locatario?.nome || "").trim();
+        return nomeA.localeCompare(nomeB, "pt-BR", { sensitivity: "base" });
+      });
+
+      const contratosParaRenovar = ordenados.filter(c => {
+        const info = avaliarRenovacaoContrato(c);
+        const jaSolicitou = Boolean(localStorage.getItem(chaveRenovacao(c)));
+        return info.avisar && !jaSolicitou;
+      });
+
+      if (bannerEl) {
+        if (contratosParaRenovar.length > 0) {
+          const nomes = contratosParaRenovar.map(c => {
+            const info = avaliarRenovacaoContrato(c);
+            const prazoTxt = info.diasRestantes > 0
+              ? `encerra em ${info.dataFimStr} (${info.diasRestantes} dia(s))`
+              : info.diasRestantes === 0
+                ? `encerra hoje (${info.dataFimStr})`
+                : `encerrou em ${info.dataFimStr}`;
+            return `${c.locatario?.nome || "Contrato"} [${prazoTxt}]`;
+          }).join(" • ");
+
+          bannerEl.innerHTML = `
+            <div class="alerta-banner">
+              <b>Aviso de Renovação (antecedência de ${DIAS_ANTECEDENCIA_RENOVACAO} dias):</b> ${nomes}.
+            </div>
+          `;
+        } else {
+          bannerEl.innerHTML = "";
+        }
+      }
+
+      if (!ordenados.length) {
+        listaEl.innerHTML = `<div class="item"><div>Nenhum contrato cadastrado ainda.</div></div>`;
+        statusEl.textContent = "Nenhum contrato encontrado.";
+        return;
+      }
+
+      listaEl.innerHTML = ordenados.map(c => {
+        const nome = c.locatario?.nome || "Sem nome";
+        const imovel = c.imovel?.apelido || c.imovel?.enderecoCompleto || "Imóvel";
+        const diaVenc = c.diaVencimento ?? "-";
+        const inicioContrato = formatarData(c.dataInicio);
+        const fimContrato = c.dataFim
+          ? formatarData(c.dataFim)
+          : (c.dataInicio && c.prazoMeses ? calcularDataFim(c.dataInicio, c.prazoMeses) : "-");
+
+        const renovacaoInfo = avaliarRenovacaoContrato(c);
+        const registroRenovacao = localStorage.getItem(chaveRenovacao(c));
+
+        let renovacaoHtml = "";
+        if (registroRenovacao) {
+          renovacaoHtml = `<div class="detalhe" style="color:#63e6be; font-weight:700; margin-top:4px;">Renovação solicitada (${registroRenovacao})</div>`;
+        } else if (renovacaoInfo.avisar) {
+          const contagem = renovacaoInfo.diasRestantes > 0
+            ? `faltam ${renovacaoInfo.diasRestantes} dia(s)`
+            : renovacaoInfo.diasRestantes === 0
+              ? `encerra hoje`
+              : `prazo encerrado`;
+          renovacaoHtml = `<div class="detalhe" style="color:#ffd43b; font-weight:700; margin-top:4px;">Encerra em ${renovacaoInfo.dataFimStr} (${contagem}) — Solicitar renovação</div>`;
+        }
+
+        const parcelas = Array.isArray(c.parcelas)
+          ? [...c.parcelas].sort((a, b) => a.numeroParcela - b.numeroParcela)
+          : [];
+
+        const parc = obterParcelaReferencia(c);
+        const pago = parc ? Boolean(parc.paga || parc.dataPagamento) : false;
+        const calc = calcularMultaEJuros(parc, c);
+
+        const opcoesParcelas = parcelas.map(p => {
+          const st = (p.paga || p.dataPagamento) ? "PAGO" : "ABERTO";
+          const sel = parc && p.id === parc.id ? "selected" : "";
+          return `<option value="${p.id}" ${sel}>Parcela #${p.numeroParcela} • Venc: ${formatarData(p.dataVencimento)} (${st})</option>`;
+        }).join("");
+
+        const linhaContrato = `Contrato: <b>${inicioContrato}</b> a <b>${fimContrato}</b> • <b>Paga todo dia ${diaVenc}</b>`;
+        const linhaParcela = pago
+          ? `Parcela #${parc?.numeroParcela ?? "-"} • Vencimento: <b>${formatarData(parc?.dataVencimento)}</b> • <span style="color:#63e6be;">Pago em: <b>${formatarData(parc?.dataPagamento)}</b></span>`
+          : `Parcela #${parc?.numeroParcela ?? "-"} • Vencimento desta parcela: <b>${formatarData(parc?.dataVencimento)}</b>`;
+
+        const resumoImposto = obterResumoImpostoContrato(c.id);
+        let impostoBadgeHtml = "";
+        let botaoPagarImpostoHtml = "";
+
+        if (!resumoImposto) {
+          impostoBadgeHtml = `<button type="button" class="imposto-pill imposto-vazio" onclick="abrirAbaImpostosParaContrato(${c.id})">+ Lançar Imposto (IPTU)</button>`;
+        } else if (resumoImposto.quitado) {
+          impostoBadgeHtml = `<button type="button" class="imposto-pill imposto-quitado" onclick="abrirAbaImpostosParaContrato(${c.id})">Imposto Quitado (${resumoImposto.pagas}/${resumoImposto.total}) • ${resumoImposto.ano}</button>`;
+        } else if (resumoImposto.pagas > 0) {
+          impostoBadgeHtml = `<button type="button" class="imposto-pill imposto-parcial" onclick="abrirAbaImpostosParaContrato(${c.id})">Imposto Pago (${resumoImposto.pagas}/${resumoImposto.total}) • ${resumoImposto.ano}</button>`;
+          if (resumoImposto.proximaAberta) {
+            botaoPagarImpostoHtml = `<button class="btn-sec" onclick="pagarImposto(${resumoImposto.proximaAberta.id}, 'PIX', '${resumoImposto.proximaAberta.dataVencimento}')">Pagar IPTU (${resumoImposto.proximaAberta.numeroParcela}/${resumoImposto.total})</button>`;
+          }
+        } else {
+          impostoBadgeHtml = `<button type="button" class="imposto-pill imposto-aberto" onclick="abrirAbaImpostosParaContrato(${c.id})">Imposto em Aberto (0/${resumoImposto.total}) • ${resumoImposto.ano}</button>`;
+          if (resumoImposto.proximaAberta) {
+            botaoPagarImpostoHtml = `<button class="btn-sec" onclick="pagarImposto(${resumoImposto.proximaAberta.id}, 'PIX', '${resumoImposto.proximaAberta.dataVencimento}')">Pagar IPTU (1/${resumoImposto.total})</button>`;
+          }
+        }
+
+        const resumoAgua = obterResumoAguaContrato(c.id);
+        let aguaBadgeHtml = "";
+        if (!resumoAgua) {
+          aguaBadgeHtml = `<button type="button" class="imposto-pill imposto-vazio" onclick="abrirAbaAguaParaContrato(${c.id})">+ Água</button>`;
+        } else if (resumoAgua.emAberto > 0) {
+          aguaBadgeHtml = `<button type="button" class="imposto-pill imposto-aberto" onclick="abrirAbaAguaParaContrato(${c.id})">Água em Aberto (${resumoAgua.emAberto})</button>`;
+        } else {
+          aguaBadgeHtml = `<button type="button" class="imposto-pill agua-pill" onclick="abrirAbaAguaParaContrato(${c.id})">Água (${resumoAgua.maisRecente?.mesReferencia || "OK"} • Paga)</button>`;
+        }
+
+        const badgesExtrasHtml = `<div style="margin-top:6px;">${impostoBadgeHtml}${aguaBadgeHtml}</div>`;
+
+        const statusHtml = pago
+          ? `<span class="badge-pago">PAGO • ${formatarData(parc?.dataPagamento)}</span>`
+          : `<span class="badge-aberto">NÃO PAGO</span>`;
+
+        const multaHtml = pago
+          ? `<div class="multa-box">Valor pago: <b>${moeda(parc?.valorTotalPago ?? parc?.valorOriginal ?? c.valorAluguel)}</b></div>`
+          : `<div class="multa-box">
+               <div>Base: <b>${moeda(parc?.valorOriginal ?? c.valorAluguel)}</b></div>
+               <div class="multa-valor">Multa/Juros (${calc.diasAtraso}d): +${moeda(calc.multa + calc.juros)}</div>
+               <div>Total: <b>${moeda(calc.total)}</b></div>
+             </div>`;
+
+        const botoesPagamento = parc && !pago
+          ? `<button class="btn-pix" onclick="darBaixa(${parc.id}, 'PIX', '${parc.dataVencimento}')">Pago - PIX</button>
+             <button class="btn-din" onclick="darBaixa(${parc.id}, 'Dinheiro', '${parc.dataVencimento}')">Pago - Dinheiro</button>`
+          : ``;
+
+        const botaoRenovacao = renovacaoInfo.avisar && !registroRenovacao
+          ? `<button class="btn-warn" onclick="solicitarRenovacao(${c.id}, '${escaparAspas(nome)}', '${renovacaoInfo.dataFimStr}')">Solicitar Renovação</button>`
+          : ``;
+
+        return `
+          <div class="item">
+            <div>
+              <div class="nome">${nome}</div>
+              <div class="detalhe">${imovel}</div>
+              <div class="detalhe" style="margin-top:4px;">${linhaContrato}</div>
+              <div class="detalhe" style="margin-top:2px;">${linhaParcela}</div>
+              ${badgesExtrasHtml}
+              ${renovacaoHtml}
+              ${parcelas.length ? `<select class="sel-mes" onchange="selecionarParcela(${c.id}, this.value)">${opcoesParcelas}</select>` : ``}
+            </div>
+            <div>${statusHtml}</div>
+            <div>${multaHtml}</div>
+            <div class="acoes">
+              ${botoesPagamento}
+              ${botaoPagarImpostoHtml}
+              ${botaoRenovacao}
+              <button class="btn-sec" onclick="abrirEdicaoContrato(${c.id})">Editar</button>
+              <button class="btn-sec" onclick="reajustarContrato(${c.id}, '${escaparAspas(nome)}')">Reajustar</button>
+              <button class="btn-sec" onclick="baixarDocx(${c.id})">.DOCX</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      statusEl.textContent = `Exibindo ${ordenados.length} contrato(s) em ordem alfabética | Usuário: ${obterUsuarioAtivo()}.`;
+    }
+
+    async function carregarContratos() {
+      const listaEl = document.getElementById("lista");
+      const statusEl = document.getElementById("status");
+      try {
+        const res = await fetch(`${API_BASE}/api/Contratos`);
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+        contratosCache = await res.json();
+        try {
+          const dRes = await fetch(`${API_BASE}/api/Despesas`);
+          if (dRes.ok) despesasCache = await dRes.json();
+        } catch {}
+        try {
+          const iRes = await fetch(`${API_BASE}/api/Impostos`);
+          if (iRes.ok) impostosCache = await iRes.json();
+        } catch {}
+        try {
+          const aRes = await fetch(`${API_BASE}/api/Aguas`);
+          if (aRes.ok) aguasCache = await aRes.json();
+        } catch {}
+        atualizarOpcoesAnos();
+        renderizarContratos();
+        if (!document.getElementById("abaBalanco").classList.contains("hidden")) {
+          renderizarBalancoGeral();
+        }
+      } catch (err) {
+        listaEl.innerHTML = `<div class="item"><div>Erro ao carregar contratos.</div></div>`;
+        statusEl.textContent = `Falha: ${err.message}`;
+      }
+    }
+
+    async function darBaixa(parcelaId, formaPagamento, dataVencimentoIso) {
+      const statusEl = document.getElementById("status");
+      const vencimentoFormatado = formatarData(dataVencimentoIso);
+
+      const resposta = prompt(
+        `Pagamento via ${formaPagamento}\n` +
+        `Vencimento da parcela: ${vencimentoFormatado}\n\n` +
+        `Digite a data em que foi pago (DD/MM/AAAA)\n` +
+        `ou deixe como está para registrar no dia do vencimento (${vencimentoFormatado}):`,
+        vencimentoFormatado
+      );
+
+      if (resposta === null) return;
+
+      const limpa = resposta.trim() || vencimentoFormatado;
+      const partes = limpa.split("/");
+      if (partes.length !== 3) {
+        alert("Use o formato DD/MM/AAAA (ex.: 10/11/2026).");
+        return;
+      }
+
+      const [dia, mes, ano] = partes.map(p => p.trim());
+      if (!dia || !mes || !ano || ano.length !== 4) {
+        alert("Data inválida. Use o formato DD/MM/AAAA.");
+        return;
+      }
+
+      const dataIso = `${ano}-${mes.padStart(2, "0")}-${dia.padStart(2, "0")}`;
+
+      try {
+        const url = `${API_BASE}/api/Contratos/parcelas/${parcelaId}/pagar?dataPagamento=${encodeURIComponent(dataIso)}&formaPagamento=${encodeURIComponent(formaPagamento)}`;
+        const r = await fetch(url, {
+          method: "POST",
+          headers: headersAuditoria()
+        });
+        if (!r.ok) throw new Error(`Erro HTTP ${r.status}`);
+
+        statusEl.textContent = `Parcela #${parcelaId} registrada como PAGO (${formaPagamento}) em ${dia.padStart(2, "0")}/${mes.padStart(2, "0")}/${ano} por ${obterUsuarioAtivo()}!`;
+        await carregarContratos();
+      } catch (err) {
+        statusEl.textContent = `Erro ao registrar pagamento: ${err.message}`;
+      }
+    }
+
+    async function reajustarContrato(contratoId, nomeLocatario) {
+      const entrada = prompt(`Reajuste anual para ${nomeLocatario}\nDigite o percentual de aumento (ex.: 4.85 para 4,85%):`);
+      if (!entrada) return;
+      const percentual = parseFloat(entrada.replace(",", "."));
+      if (isNaN(percentual) || percentual <= 0) {
+        alert("Informe um percentual válido (ex.: 4.85).");
+        return;
+      }
+
+      const statusEl = document.getElementById("status");
+      try {
+        const res = await fetch(`${API_BASE}/api/Contratos/${contratoId}/reajustar?percentualIndice=${percentual}`, {
+          method: "POST",
+          headers: headersAuditoria()
+        });
+        if (!res.ok) throw new Error(`Erro HTTP ${res.status}`);
+        const resultado = await res.json();
+        statusEl.textContent = `Reajuste de ${percentual}% aplicado em ${resultado.parcelasAtualizadas} parcela(s) pendente(s) de ${nomeLocatario} por ${obterUsuarioAtivo()}.`;
+        await carregarContratos();
+      } catch (err) {
+        statusEl.textContent = `Erro ao reajustar: ${err.message}`;
+      }
+    }
+
+    function baixarDocx(contratoId) {
+      window.open(`${API_BASE}/api/Contratos/${contratoId}/docx`, "_blank");
+    }
+
+    async function gerarContratoCompleto() {
+      const statusEl = document.getElementById("status");
+      statusEl.textContent = "Gerando contrato e baixando .DOCX...";
+      try {
+        const locRes = await fetch(`${API_BASE}/api/Cadastros/locadores`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome: document.getElementById("locadorNome").value,
+            cpf: document.getElementById("locadorCpf").value,
+            rg: document.getElementById("locadorRg").value,
+            endereco: document.getElementById("locadorEndereco").value,
+            chavePix: document.getElementById("locadorPix").value,
+            titularConta: document.getElementById("locadorNome").value
+          })
+        });
+        if (!locRes.ok) throw new Error(`Erro ao salvar locador (${locRes.status})`);
+        const locador = await locRes.json();
+
+        const cidadeUf = document.getElementById("imovelCidadeUf").value.split("/");
+        const imvRes = await fetch(`${API_BASE}/api/Cadastros/imoveis`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            apelido: document.getElementById("imovelApelido").value,
+            tipo: document.getElementById("imovelTipo").value,
+            enderecoCompleto: document.getElementById("imovelEndereco").value,
+            cidade: (cidadeUf[0] || "Joaçaba").trim(),
+            uf: (cidadeUf[1] || "SC").trim(),
+            corPinturaPadrao: document.getElementById("corPintura").value,
+            acabamentoTinta: document.getElementById("acabamentoTinta").value,
+            locadorId: locador.id
+          })
+        });
+        if (!imvRes.ok) throw new Error(`Erro ao salvar imóvel (${imvRes.status})`);
+        const imovel = await imvRes.json();
+
+        const lctRes = await fetch(`${API_BASE}/api/Cadastros/locatarios`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome: document.getElementById("locatarioNome").value,
+            cpf: document.getElementById("locatarioCpf").value,
+            rg: document.getElementById("locatarioRg").value,
+            whatsApp: document.getElementById("locatarioWhatsapp").value,
+            email: "locatario@alisloc.local"
+          })
+        });
+        if (!lctRes.ok) throw new Error(`Erro ao salvar locatário (${lctRes.status})`);
+        const locatario = await lctRes.json();
+
+        const contratoPayload = {
+          imovelId: imovel.id,
+          locatarioId: locatario.id,
+          dataInicio: document.getElementById("dataInicio").value,
+          prazoMeses: parseInt(document.getElementById("prazoMeses").value, 10),
+          valorAluguel: parseFloat(document.getElementById("valorAluguel").value),
+          diaVencimento: parseInt(document.getElementById("diaVencimento").value, 10),
+          indiceReajuste: "IGP-M",
+          percentualMultaAtraso: 10.0,
+          percentualJurosMensal: 1.0,
+          tipoGarantia: "Caução em dinheiro",
+          valorCaucao: 0,
+          quantidadeChaves: 2,
+          observacoesVistoria: `Responsável pela assinatura/gestão: ${document.getElementById("responsavelNome").value}`
+        };
+
+        const contRes = await fetch(`${API_BASE}/api/Contratos`, {
+          method: "POST",
+          headers: headersAuditoria({ "Content-Type": "application/json" }),
+          body: JSON.stringify(contratoPayload)
+        });
+        if (!contRes.ok) throw new Error(`Erro ao criar contrato (${contRes.status})`);
+        const contratoCriado = await contRes.json();
+
+        const docxRes = await fetch(`${API_BASE}/api/Contratos/${contratoCriado.id}/docx`);
+        if (!docxRes.ok) throw new Error(`Erro ao baixar DOCX (${docxRes.status})`);
+
+        const blob = await docxRes.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Contrato_${contratoCriado.id}.docx`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        statusEl.textContent = `Contrato #${contratoCriado.id} gerado por ${obterUsuarioAtivo()} e baixado com sucesso!`;
+        mostrarAba("lista");
+      } catch (err) {
+        statusEl.textContent = `Falha: ${err.message}`;
+      }
+    }
+
+    document.getElementById("usuarioAtivo").value = obterUsuarioAtivo();
+    carregarContratos();
+  </script>
+</body>
+</html>
