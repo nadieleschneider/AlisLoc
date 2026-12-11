@@ -100,4 +100,32 @@ public class ContratoService
         await _context.SaveChangesAsync(ct);
         return atualizadas;
     }
+
+    public async Task<Contrato?> EncerrarContratoAsync(
+        int contratoId,
+        DateOnly? dataEncerramento = null,
+        string? observacao = null,
+        CancellationToken ct = default)
+    {
+        var contrato = await _context.Contratos
+            .Include(c => c.Parcelas)
+            .FirstOrDefaultAsync(c => c.Id == contratoId, ct);
+
+        if (contrato is null)
+            return null;
+
+        contrato.Ativo = false;
+        if (dataEncerramento.HasValue)
+            contrato.DataFim = dataEncerramento.Value;
+
+        if (!string.IsNullOrWhiteSpace(observacao))
+        {
+            contrato.ObservacoesVistoria = string.IsNullOrWhiteSpace(contrato.ObservacoesVistoria)
+                ? $"[Encerramento] {observacao.Trim()}"
+                : $"{contrato.ObservacoesVistoria} | [Encerramento] {observacao.Trim()}";
+        }
+
+        await _context.SaveChangesAsync(ct);
+        return contrato;
+    }
 }

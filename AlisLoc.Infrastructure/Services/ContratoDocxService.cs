@@ -23,24 +23,21 @@ public class ContratoDocxService
             var imovel = contrato.Imovel;
             var locatario = contrato.Locatario;
 
-            // Padrões de proprietária (Jandira Lini Schneider) e responsável pela assinatura (Nadiele Schneider)
-            string nomeProprietaria = TextoOuPadrao(locador?.Nome, "Jandira Lini Schneider");
+            string nomeProprietaria = TextoOuPadrao(locador?.Nome, "PROPRIETÁRIO(A) NÃO INFORMADO(A)");
             string cpfProprietaria = TextoOuPadrao(locador?.Cpf, "000.000.000-00");
             string rgProprietaria = TextoOuPadrao(locador?.Rg, "não informado");
-            string nacProprietaria = TextoOuPadrao(locador?.Nacionalidade, "brasileira");
-            string ecProprietaria = TextoOuPadrao(locador?.EstadoCivil, "viúva");
-            string profProprietaria = TextoOuPadrao(locador?.Profissao, "aposentada");
-            string endProprietaria = TextoOuPadrao(
-                locador?.Endereco,
-                "Rua Guilherme Lugisland, 60, Bairro Flor da Serra (segundo andar), Joaçaba/SC");
+            string nacProprietaria = TextoOuPadrao(locador?.Nacionalidade, "brasileiro(a)");
+            string ecProprietaria = TextoOuPadrao(locador?.EstadoCivil, "estado civil não informado");
+            string profProprietaria = TextoOuPadrao(locador?.Profissao, "profissão não informada");
+            string endProprietaria = TextoOuPadrao(locador?.Endereco, "endereço não informado");
 
-            string nomeResponsavel = "Nadiele Schneider";
-            string endResponsavel = "Rua Guilherme Lugisland, 60, Bairro Flor da Serra (segundo andar), Joaçaba/SC";
+            string nomeResponsavel = TextoOuPadrao(locador?.TitularConta, nomeProprietaria);
+            string endResponsavel = endProprietaria;
 
             string pixLocador = TextoOuPadrao(locador?.ChavePix, "a combinar");
             string titularPix = TextoOuPadrao(locador?.TitularConta, nomeProprietaria);
 
-            string nomeLocatario = TextoOuPadrao(locatario?.Nome, "LOCATÁRIO NÃO INFORMADO");
+            string nomeLocatario = TextoOuPadrao(locatario?.Nome, "LOCATÁRIO(A) NÃO INFORMADO(A)");
             string nacLocatario = TextoOuPadrao(locatario?.Nacionalidade, "brasileiro(a)");
             string ecLocatario = TextoOuPadrao(locatario?.EstadoCivil, "estado civil não informado");
             string profLocatario = TextoOuPadrao(locatario?.Profissao, "profissão não informada");
@@ -49,13 +46,13 @@ public class ContratoDocxService
             string whatsLocatario = TextoOuPadrao(locatario?.WhatsApp, "não informado");
             string emailLocatario = TextoOuPadrao(locatario?.Email, "não informado");
 
-            string endImovel = TextoOuPadrao(imovel?.EnderecoCompleto, "Rua Guilherme Lugisland, nº 60, Bairro Flor da Serra");
-            string cidadeImovel = TextoOuPadrao(imovel?.Cidade, "Joaçaba");
-            string ufImovel = TextoOuPadrao(imovel?.Uf, "SC");
-            string tipoImovel = TextoOuPadrao(imovel?.Tipo, "APARTAMENTO");
+            string endImovel = TextoOuPadrao(imovel?.EnderecoCompleto, "Endereço não informado");
+            string cidadeImovel = TextoOuPadrao(imovel?.Cidade, "Cidade não informada");
+            string ufImovel = TextoOuPadrao(imovel?.Uf, "UF");
+            string tipoImovel = TextoOuPadrao(imovel?.Tipo, "IMÓVEL");
             string apelidoImovel = TextoOuPadrao(imovel?.Apelido, tipoImovel);
-            string corPintura = TextoOuPadrao(imovel?.CorPinturaPadrao, "Papel Picado");
-            string acabamentoTinta = TextoOuPadrao(imovel?.AcabamentoTinta, "SUVINIL semi-brilho");
+            string corPintura = TextoOuPadrao(imovel?.CorPinturaPadrao, "Branco Gelo");
+            string acabamentoTinta = TextoOuPadrao(imovel?.AcabamentoTinta, "Acrílico semi-brilho");
 
             string valorAluguelFmt = contrato.ValorAluguel.ToString("C2", PtBr);
             string valorCaucaoFmt = contrato.ValorCaucao.ToString("C2", PtBr);

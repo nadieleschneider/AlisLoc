@@ -187,6 +187,32 @@ public class ContratosController : ControllerBase
         return Ok(new { contratoId = id, percentualIndice, parcelasAtualizadas });
     }
 
+    [HttpPost("{id:int}/encerrar")]
+    public async Task<ActionResult<Contrato>> EncerrarContrato(
+        int id,
+        [FromQuery] DateOnly? dataEncerramento,
+        [FromQuery] string? observacao)
+    {
+        var usuario = ObterUsuarioAtual();
+        var data = dataEncerramento ?? DateOnly.FromDateTime(DateTime.Today);
+        var contrato = await _contratoService.EncerrarContratoAsync(id, data, observacao);
+
+        if (contrato is null)
+            return NotFound();
+
+        _context.HistoricoModificacoes.Add(new HistoricoModificacao
+        {
+            DataHora = DateTime.Now,
+            Usuario = usuario,
+            Acao = "Contrato Encerrado",
+            Detalhes = $"Contrato #{id} encerrado em {data:dd/MM/yyyy}" +
+                       (string.IsNullOrWhiteSpace(observacao) ? "" : $" — {observacao.Trim()}")
+        });
+        await _context.SaveChangesAsync();
+
+        return Ok(contrato);
+    }
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> ExcluirContrato(int id)
     {
