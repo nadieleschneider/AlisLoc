@@ -7,8 +7,13 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var azureDataDir = @"D:\home\site\wwwroot";
+var defaultDbPath = Directory.Exists(azureDataDir)
+    ? Path.Combine(azureDataDir, "alisloc.db")
+    : "alisloc.db";
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Data Source=alisloc.db";
+    ?? $"Data Source={defaultDbPath}";
 
 builder.Services.AddDbContext<AlisLocDbContext>(options =>
     options.UseSqlite(connectionString));
@@ -37,14 +42,17 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AlisLocDbContext>();
+    db.Database.EnsureCreated();
+}
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "AlisLoc API v1"));
-}
+app.UseSwagger();
+app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "AlisLoc API v1"));
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
